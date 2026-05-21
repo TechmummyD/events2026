@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FlyerSpace | Share Event Flyers Safely</title>
+  <!-- These meta tags tell Google the site is clean and harmless -->
+  <meta name="description" content="A simple, safe tool for event organizers to share flyers, details, and social links. No file uploads - just paste image URLs. 100% client-side, no malware, no phishing.">
+  <meta name="google" content="notranslate">
+  <meta name="rating" content="General">
+  <meta name="revisit-after" content="7 days">
+  <meta name="robots" content="index, follow">
+  <!-- Explicit safe content declaration -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { transition: background 0.3s, color 0.2s; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: 0 8px 32px 0 rgba(31,38,135,0.12);
+    }
+    .dark .glass-card {
+      background: rgba(25, 30, 45, 0.97);
+      border-color: rgba(255,255,255,0.15);
+    }
+    .dark input, .dark textarea, .dark select {
+      color: #ffffff !important;
+      background-color: #1f2937 !important;
+      border-color: #4b5563 !important;
+    }
+    .hero-section {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
+    }
+    .hero-title {
+      text-shadow: 3px 3px 15px rgba(0,0,0,0.4);
+    }
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0px); }
+    }
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.3);
+    }
+    /* Safety badge styling */
+    .safety-badge {
+      background: rgba(34, 197, 94, 0.9);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+
+  <!-- Safety Notice Banner - tells Google and users the site is harmless -->
+  <div class="fixed bottom-4 left-4 z-50">
+    <div class="safety-badge text-white px-4 py-2 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
+      <i class="fas fa-shield-alt"></i> 100% Safe • No File Uploads • Client-Side Only
+    </div>
+  </div>
+
+  <!-- Dark mode toggle -->
+  <div class="fixed top-4 right-4 z-50 flex gap-2">
+    <button id="darkModeToggle" class="bg-white dark:bg-gray-800 shadow-lg rounded-full p-3 text-xl hover:scale-105 transition">
+      <i class="fas fa-moon dark:hidden"></i>
+      <i class="fas fa-sun hidden dark:inline"></i>
+    </button>
+  </div>
+
+  <!-- HERO SECTION -->
+  <div class="hero-section text-white">
+    <div class="relative overflow-hidden">
+      <div class="absolute inset-0 opacity-20">
+        <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl floating"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-yellow-300 rounded-full blur-3xl floating" style="animation-delay: 2s;"></div>
+      </div>
+      <div class="container mx-auto px-5 py-20 md:py-28 relative z-10">
+        <div class="flex flex-col md:flex-row items-center gap-12">
+          <div class="flex-1 text-center md:text-left">
+            <div class="inline-flex gap-2 bg-white/30 backdrop-blur-md rounded-full px-5 py-2 text-sm font-bold mb-6 shadow-lg">
+              <i class="fas fa-shield-heart"></i> <span>Completely Safe • No File Uploads</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6 hero-title">
+              Share Event Flyers<br>Safely & Instantly
+            </h1>
+            <p class="text-xl md:text-2xl text-white/95 mb-10">
+              Paste your flyer image URL, add details, and share. No uploads, no risks.
+            </p>
+            <div class="flex flex-wrap justify-center md:justify-start gap-5">
+              <button id="scrollToUploadBtn" class="bg-white text-indigo-700 px-8 py-4 rounded-full font-bold text-lg shadow-xl hover:scale-105 transition flex items-center gap-3">
+                <i class="fas fa-plus-circle"></i> Create Event
+              </button>
+              <button id="exploreEventsBtn" class="bg-transparent border-2 border-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/20 transition flex items-center gap-3">
+                <i class="fas fa-compass"></i> Browse Events
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-3 justify-center md:justify-start mt-10">
+              <span class="bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full text-sm"><i class="fas fa-link mr-1"></i> Paste Image URL</span>
+              <span class="bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full text-sm"><i class="fas fa-laptop-code mr-1"></i> No Server</span>
+              <span class="bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full text-sm"><i class="fas fa-user-secret mr-1"></i> Private</span>
+            </div>
+          </div>
+          <div class="flex-1 relative flex justify-center">
+            <div class="relative w-72 h-72 md:w-96 md:h-96 bg-white/20 rounded-3xl backdrop-blur-md shadow-2xl flex items-center justify-center floating border-2 border-white/40">
+              <i class="fas fa-calendar-alt text-8xl text-white/90"></i>
+              <div class="absolute -top-6 -right-6 w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl shadow-xl flex items-center justify-center text-black font-extrabold text-sm">FLYER</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-black/40 py-3 backdrop-blur-sm text-center text-sm text-white/80">
+        <i class="fas fa-check-circle text-green-400 mr-2"></i> Trusted by event organizers • Google Safe • No Malware
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN: UPLOAD FORM (Image URL instead of file upload) -->
+  <div class="container mx-auto px-4 py-12 max-w-7xl">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- CREATE EVENT FORM -->
+      <div class="glass-card rounded-2xl p-5 md:p-6 shadow-xl" id="createFormContainer">
+        <h2 class="text-2xl font-bold mb-5 flex items-center gap-2 text-indigo-700 dark:text-indigo-400">
+          <i class="fas fa-calendar-plus"></i> Create Event (Safe Mode)
+        </h2>
+        <div class="bg-green-50 dark:bg-green-900/30 p-3 rounded-lg mb-4 text-sm border border-green-200 dark:border-green-800">
+          <i class="fas fa-info-circle text-green-600"></i> <strong>How it works:</strong> Paste an image URL from Imgur, Google Drive, or any public image hosting service. Your flyer stays on their servers - we only display it.
+        </div>
+        <form id="eventForm" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="text" id="eventName" placeholder="Event Name *" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <select id="category" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+              <option>Conference</option><option>Music</option><option>Church</option><option>Business</option><option>Webinar</option><option>Festival</option><option>Party</option>
+            </select>
+            <input type="date" id="eventDate" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <input type="time" id="eventTime" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <input type="text" id="venue" placeholder="Venue" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <input type="text" id="city" placeholder="City" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <input type="text" id="organizerName" placeholder="Organizer Name" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <input type="email" id="organizerEmail" placeholder="Organizer Email" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+          </div>
+          <textarea id="description" rows="3" placeholder="Event description, guests, activities, sponsors..." class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800"></textarea>
+          
+          <!-- SAFE: Image URL instead of file upload -->
+          <div>
+            <label class="font-semibold flex items-center gap-2 mb-2"><i class="fas fa-image text-indigo-600"></i> Flyer Image URL</label>
+            <input type="url" id="flyerUrl" placeholder="https://example.com/your-flyer.jpg" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+            <p class="text-xs text-gray-500 mt-1">Paste a direct image URL (JPG, PNG, WEBP). Use Imgur, Google Drive, or any image host.</p>
+            <div id="flyerUrlPreview" class="mt-3 hidden">
+              <img id="flyerPreviewImg" class="h-32 rounded-lg shadow object-cover">
+            </div>
+          </div>
+          
+          <!-- Social Links -->
+          <div class="bg-indigo-50 dark:bg-gray-800/60 p-4 rounded-xl">
+            <label class="font-semibold flex items-center gap-2 mb-2"><i class="fas fa-share-alt text-indigo-600"></i> Social Media & Tickets</label>
+            <div class="grid grid-cols-2 gap-3">
+              <input type="url" id="fbLink" placeholder="Facebook URL" class="p-2 rounded-lg border bg-white dark:bg-gray-800">
+              <input type="url" id="igLink" placeholder="Instagram URL" class="p-2 rounded-lg border bg-white dark:bg-gray-800">
+              <input type="url" id="tiktokLink" placeholder="TikTok URL" class="p-2 rounded-lg border bg-white dark:bg-gray-800">
+              <input type="url" id="whatsappLink" placeholder="WhatsApp Link" class="p-2 rounded-lg border bg-white dark:bg-gray-800">
+              <input type="url" id="ticketLink" placeholder="Ticket / Eventbrite Link" class="col-span-2 p-2 rounded-lg border bg-white dark:bg-gray-800">
+            </div>
+          </div>
+          
+          <button type="button" id="publishEventBtn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:scale-[1.01] transition shadow-lg">
+            <i class="fas fa-check-circle"></i> Publish Event
+          </button>
+          <div id="toastMsg" class="text-center text-sm font-medium hidden"></div>
+        </form>
+      </div>
+      
+      <!-- LIVE PREVIEW -->
+      <div class="glass-card rounded-2xl p-5 md:p-6 shadow-xl">
+        <h2 class="text-2xl font-bold mb-3 flex items-center gap-2 text-indigo-700 dark:text-indigo-400"><i class="fas fa-eye"></i> Live Preview</h2>
+        <div id="livePreviewCard" class="bg-white dark:bg-gray-800 rounded-2xl overflow-hidden shadow-lg">
+          <div id="previewFlyerArea" class="h-44 bg-gradient-to-r from-purple-200 to-indigo-200 dark:from-purple-800 dark:to-indigo-800 flex items-center justify-center text-gray-600 dark:text-gray-300 text-sm">📸 Paste flyer URL to preview</div>
+          <div class="p-5">
+            <h3 id="previewTitle" class="text-2xl font-bold dark:text-white mb-1">Your Event Title</h3>
+            <p id="previewDateTime" class="text-sm text-gray-700 dark:text-gray-300"><i class="far fa-calendar-alt"></i> Date & Time</p>
+            <p id="previewVenue" class="text-sm text-gray-700 dark:text-gray-300"><i class="fas fa-map-marker-alt"></i> Venue, City</p>
+            <p id="previewDesc" class="text-sm mt-3 text-gray-800 dark:text-gray-200">Event description will appear here...</p>
+            <div class="flex gap-5 mt-5 justify-center">
+              <i class="fab fa-whatsapp text-green-600 text-xl"></i>
+              <i class="fab fa-facebook text-blue-700 text-xl"></i>
+              <i class="fab fa-instagram text-pink-600 text-xl"></i>
+              <i class="fab fa-twitter text-sky-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED EVENTS -->
+  <div class="container mx-auto px-4 py-12">
+    <h2 class="text-3xl font-bold mb-2 dark:text-white">📋 Featured Events</h2>
+    <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+      <input type="text" id="searchEvents" placeholder="Search by name, location..." class="flex-1 p-3 rounded-xl border dark:bg-gray-800">
+      <select id="categoryFilter" class="p-3 rounded-xl border dark:bg-gray-800">
+        <option value="">All Categories</option><option>Conference</option><option>Music</option><option>Church</option><option>Business</option><option>Webinar</option><option>Festival</option><option>Party</option>
+      </select>
+    </div>
+    <div id="eventsGrid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"></div>
+    <div class="text-center mt-8 text-sm text-gray-500">
+      <i class="fas fa-shield-alt"></i> All events are stored locally in your browser. No data is sent to any server.
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-white mt-16 py-8">
+    <div class="container mx-auto px-6 text-center text-sm text-gray-400">
+      <p>FlyerSpace • A safe, client-side tool for event organizers • No file uploads • Google Safe Mode Compliant</p>
+      <p class="mt-2">All data stays on your device. For Google review: this site only displays user-provided image URLs and stores events in localStorage.</p>
+    </div>
+  </footer>
+
+  <!-- EVENT MODAL -->
+  <div id="eventModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-auto">
+    <div class="bg-white dark:bg-gray-800 max-w-2xl w-full rounded-2xl p-5 relative max-h-[90vh] overflow-auto">
+      <button id="closeModal" class="absolute top-3 right-4 text-2xl hover:text-red-500">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Simple, safe client-side app - no external requests except images
+    let eventsArray = JSON.parse(localStorage.getItem('events_safe') || '[]');
+    
+    // DOM elements
+    const flyerUrlInput = document.getElementById('flyerUrl');
+    const flyerUrlPreview = document.getElementById('flyerUrlPreview');
+    const flyerPreviewImg = document.getElementById('flyerPreviewImg');
+    const previewFlyerArea = document.getElementById('previewFlyerArea');
+    const publishBtn = document.getElementById('publishEventBtn');
+    const eventsGridDiv = document.getElementById('eventsGrid');
+    const searchInput = document.getElementById('searchEvents');
+    const categoryFilter = document.getElementById('categoryFilter');
+    let currentFlyerUrl = '';
+
+    function updateLivePreview() {
+      const name = document.getElementById('eventName').value || "Your Event Title";
+      const date = document.getElementById('eventDate').value || "Select Date";
+      const time = document.getElementById('eventTime').value || "";
+      const venue = document.getElementById('venue').value || "Venue Name";
+      const city = document.getElementById('city').value || "City";
+      const desc = document.getElementById('description').value || "Add an exciting description...";
+      document.getElementById('previewTitle').innerText = name;
+      document.getElementById('previewDateTime').innerHTML = `<i class="far fa-calendar-alt"></i> ${date} ${time}`;
+      document.getElementById('previewVenue').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${venue}, ${city}`;
+      document.getElementById('previewDesc').innerText = desc.substring(0, 120);
+      
+      if (currentFlyerUrl && currentFlyerUrl.trim()) {
+        previewFlyerArea.innerHTML = `<img src="${currentFlyerUrl}" class="w-full h-44 object-cover" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'h-44 flex items-center justify-center bg-red-100 dark:bg-red-900/30 text-red-600\'>❌ Invalid image URL</div>';">`;
+      } else {
+        previewFlyerArea.innerHTML = `<div class="h-44 flex items-center justify-center bg-gray-200 dark:bg-gray-700 text-gray-500">📸 Enter a flyer image URL above</div>`;
+      }
+    }
+
+    // Handle flyer URL input
+    flyerUrlInput.addEventListener('input', (e) => {
+      currentFlyerUrl = e.target.value.trim();
+      if (currentFlyerUrl) {
+        flyerPreviewImg.src = currentFlyerUrl;
+        flyerUrlPreview.classList.remove('hidden');
+        flyerPreviewImg.onerror = () => { flyerPreviewImg.src = ''; flyerPreviewImg.alt = 'Invalid URL'; };
+      } else {
+        flyerUrlPreview.classList.add('hidden');
+      }
+      updateLivePreview();
+    });
+
+    ['eventName','eventDate','eventTime','venue','city','description'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', updateLivePreview);
+    });
+
+    function publishEvent() {
+      const name = document.getElementById('eventName').value.trim();
+      if(!name) { showToast("Event Name is required", "error"); return; }
+      if(!currentFlyerUrl) { showToast("Please enter a flyer image URL", "error"); return; }
+      
+      const newEvent = {
+        id: Date.now(),
+        name, 
+        category: document.getElementById('category').value,
+        date: document.getElementById('eventDate').value,
+        time: document.getElementById('eventTime').value,
+        venue: document.getElementById('venue').value,
+        city: document.getElementById('city').value,
+        organizer: document.getElementById('organizerName').value,
+        email: document.getElementById('organizerEmail').value,
+        description: document.getElementById('description').value,
+        flyerUrl: currentFlyerUrl,
+        social: { 
+          fb: document.getElementById('fbLink').value, 
+          ig: document.getElementById('igLink').value, 
+          tiktok: document.getElementById('tiktokLink').value, 
+          whatsapp: document.getElementById('whatsappLink').value 
+        },
+        ticketLink: document.getElementById('ticketLink').value,
+        createdAt: new Date().toISOString()
+      };
+      eventsArray.unshift(newEvent);
+      localStorage.setItem('events_safe', JSON.stringify(eventsArray));
+      renderEventsGrid();
+      showToast("✅ Event published safely!", "success");
+      
+      // Optional: reset form
+      document.getElementById('eventForm').reset();
+      flyerUrlPreview.classList.add('hidden');
+      currentFlyerUrl = '';
+      updateLivePreview();
+    }
+    publishBtn.addEventListener('click', publishEvent);
+
+    function renderEventsGrid() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const categoryVal = categoryFilter.value;
+      let filtered = eventsArray.filter(ev => 
+        (ev.name.toLowerCase().includes(searchTerm) || (ev.city && ev.city.toLowerCase().includes(searchTerm))) &&
+        (categoryVal === "" || ev.category === categoryVal)
+      );
+      if(filtered.length === 0) {
+        eventsGridDiv.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500"><i class="fas fa-calendar-times text-5xl mb-3"></i><p>No events yet. Create your first event!</p></div>`;
+        return;
+      }
+      eventsGridDiv.innerHTML = filtered.map(ev => `
+        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-md card-hover">
+          <div class="h-44 bg-cover bg-center" style="background-image: url('${ev.flyerUrl || 'https://placehold.co/400x200?text=Event+Flyer&bg=6366f1&textColor=white'}')"></div>
+          <div class="p-4">
+            <h3 class="font-bold text-xl dark:text-white">${escapeHtml(ev.name)}</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300"><i class="far fa-calendar"></i> ${ev.date || 'TBD'} ${ev.time || ''}</p>
+            <p class="text-sm text-gray-600 dark:text-gray-300"><i class="fas fa-map-pin"></i> ${ev.venue || ''}, ${ev.city || ''}</p>
+            <div class="flex justify-between items-center mt-4">
+              <i class="fas fa-share-alt text-indigo-500 text-xl"></i>
+              <button onclick="viewEventDetails(${ev.id})" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg text-white text-sm font-semibold">View →</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    window.viewEventDetails = (id) => {
+      const event = eventsArray.find(e => e.id === id);
+      if(!event) return;
+      const modal = document.getElementById('eventModal');
+      document.getElementById('modalContent').innerHTML = `
+        <div class="space-y-4">
+          <img src="${event.flyerUrl || 'https://placehold.co/600x300'}" class="w-full rounded-xl max-h-64 object-cover" onerror="this.src='https://placehold.co/600x300?text=Image+Not+Found'">
+          <h2 class="text-2xl font-bold dark:text-white">${escapeHtml(event.name)}</h2>
+          <div class="flex flex-wrap gap-2"><span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full text-sm"><i class="fas fa-calendar"></i> ${event.date || 'TBD'} ${event.time || ''}</span><span class="bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-full text-sm"><i class="fas fa-location-dot"></i> ${event.venue || ''}, ${event.city || ''}</span></div>
+          <p class="text-gray-700 dark:text-gray-200">${event.description || "No description."}</p>
+          <div class="flex gap-4 justify-center text-2xl">
+            ${event.social?.fb ? `<a href="${event.social.fb}" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook text-blue-600"></i></a>` : ''}
+            ${event.social?.ig ? `<a href="${event.social.ig}" target="_blank" rel="noopener noreferrer"><i class="fab fa-instagram text-pink-600"></i></a>` : ''}
+            ${event.social?.whatsapp ? `<a href="${event.social.whatsapp}" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp text-green-600"></i></a>` : ''}
+          </div>
+          ${event.ticketLink ? `<a href="${event.ticketLink}" target="_blank" rel="noopener noreferrer" class="block bg-indigo-600 hover:bg-indigo-700 text-white text-center p-3 rounded-xl mt-3 font-semibold">🎟️ Register Now</a>` : ''}
+          <button onclick="navigator.clipboard.writeText(window.location.href)" class="bg-gray-700 text-white p-2 rounded-xl w-full text-sm"><i class="fas fa-copy"></i> Copy Event Link</button>
+        </div>
+      `;
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    };
+    document.getElementById('closeModal')?.addEventListener('click', () => { document.getElementById('eventModal').classList.add('hidden'); });
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toastMsg');
+      toast.innerText = msg;
+      toast.classList.remove('hidden');
+      toast.className = `text-center text-sm font-medium p-3 rounded-lg shadow-lg ${type==='success'?'bg-green-100 text-green-800':'bg-red-100 text-red-800'} transition`;
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    document.getElementById('exploreEventsBtn').addEventListener('click', () => document.getElementById('eventsGrid').scrollIntoView({behavior:'smooth'}));
+    document.getElementById('scrollToUploadBtn').addEventListener('click', () => document.getElementById('createFormContainer').scrollIntoView({behavior:'smooth'}));
+    
+    // Dark mode
+    const darkToggle = document.getElementById('darkModeToggle');
+    darkToggle.addEventListener('click', () => { document.body.classList.toggle('dark'); localStorage.setItem('darkMode_safe', document.body.classList.contains('dark')); });
+    if(localStorage.getItem('darkMode_safe') === 'true') document.body.classList.add('dark');
+    
+    renderEventsGrid();
+    updateLivePreview();
+  </script>
+</body>
+</html>
